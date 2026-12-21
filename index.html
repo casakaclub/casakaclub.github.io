@@ -118,6 +118,8 @@ button, input { font: inherit; color: inherit; }
   transition: transform .2s ease; }
 .cta:active { transform: scale(.97); }
 .cta.linea { background: transparent; color: var(--hueso); border: 2px solid var(--hueso); }
+.hero-aviso { font-size: 14px; line-height: 1.45; color: var(--hueso); max-width: 30em; margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--volt); background: rgba(200,255,46,.06); }
+.hero-aviso b { color: var(--volt); font-weight: 600; }
 .hero-meta { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-top: 18px; color: var(--piedra); }
 .hero-meta .vivo::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; background: var(--volt); border-radius: 50%; vertical-align: 1px; animation: vivo 1.6s ease-in-out infinite; }
 @keyframes vivo { 50% { opacity: .25; } }
@@ -189,6 +191,32 @@ html, body { overflow-x: clip; }
 .buscar svg { position: absolute; left: 12px; top: 12px; color: var(--piedra); }
 @media (min-width: 900px) { .filtros-in { grid-template-columns: 280px 1fr auto; align-items: center; } .fila { margin: 0; padding: 0; } }
 .resumen { color: var(--piedra); padding: 14px 0 0; min-height: 34px; }
+/* Accesos por línea: Retro · Versión jugador · Shorts */
+.lineas { padding-top: 22px; padding-bottom: 18px; }
+.lineas > .dato { color: var(--piedra); margin: 0 0 10px; }
+.lineas-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.acceso { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: var(--panel); text-align: left; cursor: pointer; overflow: hidden; outline-offset: -2px; }
+.acceso img { width: 100%; height: 136px; object-fit: cover; display: block; background: #141413; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.acceso .txt { padding: 10px 12px 12px; display: grid; gap: 6px; }
+.acceso .golpe { font-size: 30px; }
+.acceso .dato { color: var(--piedra); font-size: 11px; }
+.acceso .voz { color: var(--piedra); font-size: 18px; line-height: 1.1; }
+.acceso .flechas { position: absolute; right: 12px; bottom: 10px; color: var(--volt); font-weight: 900; font-style: italic; font-size: 20px; }
+.acceso[aria-pressed="true"] { outline: 2px solid var(--volt); }
+.acceso[aria-pressed="true"] .golpe { color: var(--volt); }
+.acceso:disabled { opacity: .35; cursor: default; }
+.acceso.grande { grid-column: 1 / -1; flex-direction: row; min-height: 168px; }
+.acceso.grande img { width: 42%; height: auto; min-height: 168px; order: 2; }
+.acceso.grande .txt { flex: 1; align-content: space-between; padding: 16px; }
+.acceso.grande .golpe { font-size: 60px; }
+@media (hover: hover) { .acceso:not(:disabled):hover img { transform: scale(1.04); } }
+@media (min-width: 900px) {
+  .lineas-in { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .acceso.grande { grid-column: auto; flex-direction: column; }
+  .acceso.grande img, .acceso img { width: 100%; height: 220px; min-height: 0; order: 0; }
+  .acceso.grande .golpe, .acceso .golpe { font-size: 48px; }
+}
+.quitar-linea { background: none; border: 1px solid rgba(239,235,227,.28); color: var(--hueso); height: 40px; padding: 0 14px; cursor: pointer; font-family: var(--golpe); font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; }
 
 .grupo-cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--linea); padding: 34px 0 10px; margin-bottom: 22px; }
 .grupo-cab h3 { margin: 0; font-size: clamp(40px, 10vw, 72px); }
@@ -445,6 +473,7 @@ html.con-ficha { overflow: hidden; }
     <div class="hero-pie">
       <p class="voz hero-voz">unite al club.</p>
       <p class="hero-txt">Camisetas de clubes y selecciones, actuales y retro. Todas con foto real y el stock de hoy.</p>
+      <p class="hero-aviso"><b>Ojo con el talle:</b> la versión jugador viene más entallada, al cuerpo. Si te gusta cómoda, pedí un talle más del que usás siempre.</p>
       <a class="cta" href="#catalogo">Ver camisetas<span class="flechas">›››</span></a>
       <div class="hero-meta dato"><span class="vivo" id="hero-stock">Stock al día</span><span>Si está acá, la tenemos</span></div>
     </div>
@@ -469,6 +498,10 @@ html.con-ficha { overflow: hidden; }
   <div class="wrap cab">
     <h2 class="golpe">El stock</h2>
     <p class="voz">mirala de cerca.</p>
+  </div>
+  <div class="wrap lineas" id="lineas" hidden>
+    <p class="dato">Buscá por línea</p>
+    <div class="lineas-in" id="lineas-in" role="group" aria-label="Elegir línea"></div>
   </div>
   <div class="filtros">
     <div class="wrap filtros-in">
@@ -622,7 +655,27 @@ html.con-ficha { overflow: hidden; }
   var LOCALES = 'AJATI_e,AJATI_f,ALESU92_e,ALESU92_f,ALETI_e,ALETI_f,ARGTI94_e,ARGTI94_f,ARSRT_e,ARSRT_f,ARSSH_e,ARSSH_f,ARSTE_e,ARSTE_f,ARSTI_e,ARSTI_f,ATMSU27_e,ATMSU27_f,ATMTI27_e,ATMTI27_f,AVLSH_e,AVLSH_f,BARTE_e,BARTE_f,BARTI_e,BARTI_f,BARTI02_e,BARTI02_f,BARTI09_e,BARTI09_f,BARTI11_e,BARTI11_f,BAYSHB_e,BAYSHB_f,BAYSHR_e,BAYSHR_f,BAYSU27_e,BAYSU27_f,BELTI_e,BELTI_f,BOCTI27_e,BOCTI27_f,BRASU_e,BRASU_f,BRATI_e,BRATI_f,CELTI_e,CELTI_f,CHESH_e,CHESH_f,CHESU27_e,CHESU27_f,CHETI_e,CHETI_f,CHETI08_e,CHETI08_f,CITTI_e,CITTI_f,COLML_e,COLML_f,COLTE_e,COLTE_f,DEPSU99_e,DEPSU99_f,FRASU94_e,FRASU94_f,FRATI_e,FRATI_f,FRATI98_e,FRATI98_f,INTTI_e,INTTI_f,INTTI10_e,INTTI10_f,ITAML_e,ITAML_f,ITATI_e,ITATI_f,JAMTI_e,JAMTI_f,JAPSU_e,JAPSU_f,JUVTI_e,JUVTI_f,LIVSU_e,LIVSU_f,LIVSU26_e,LIVSU26_f,LIVSU27_e,LIVSU27_f,LIVSU96_e,LIVSU96_f,MARTI_e,MARTI_f,MEXTI_e,MEXTI_f,MILSU07_e,MILSU07_f,MILTI_e,MILTI_f,MILTI07_e,MILTI07_f,NEDTI_e,NEDTI_f,NEDTI4_e,NEDTI4_f,PARTI_e,PARTI_f,PSGSU27_e,PSGSU27_f,PSGTI_e,PSGTI_f,PSGTI05_e,PSGTI05_f,RIVSU27_e,RIVSU27_f,RMA_e,RMA_f,RMANEG_e,RMANEG_f,RMASU27_e,RMASU27_f,RMATE00_e,RMATE00_f,RMATE99_e,RMATE99_f,RMATI01_e,RMATI01_f,ROMSU_e,ROMSU_f,SUETI_e,SUETI_f,TOTSH_e,TOTSH_f,UNITE_e,UNITE_f,UNITE27_e,UNITE27_f,UNITE99_e,UNITE99_f,UNITI99_e,UNITI99_f,URUTI_e,URUTI_f'.split(',');
   var TALLES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
   var TIPOS = [['Selecciones', 'Selecciones'], ['Clubes', 'Clubes'], ['Nuevas', 'Recién llegadas']];
-  var estado = { tipo: 'Todo', talle: 'Todos', q: '', sel: {}, atras: {} };
+  var estado = { tipo: 'Todo', talle: 'Todos', q: '', linea: '', sel: {}, atras: {} };
+  // Líneas (accesos con foto arriba del stock). Salen solas del código de la planilla:
+  //   año de 2 cifras 80–99 o 00–15 (BARTI09) o "retro" en el nombre -> Retro
+  //   código terminado en SH, SHR, SHB... o variante "Short ..." -> Shorts
+  //   todas las demás -> Versión jugador
+  // Para corregir una camiseta a mano: LINEA_MANUAL = { CODIGO: 'retro' | 'jugador' | 'shorts' | '' }.
+  var LINEAS = [
+    { id: 'retro', nombre: 'Retro', voz: 'las que ya son historia.', foto: 'BARTI09' },
+    { id: 'jugador', nombre: 'Versión jugador', voz: 'como la usan en la cancha.', foto: 'UNITE27' },
+    { id: 'shorts', nombre: 'Shorts', voz: 'completá el equipo.', foto: 'AVLSH' }
+  ];
+  var LINEA_MANUAL = {};
+  function lineaDe(it) {
+    if (Object.prototype.hasOwnProperty.call(LINEA_MANUAL, it.c)) return LINEA_MANUAL[it.c];
+    if (/^short/i.test(it.v || '') || /SH[A-Z]?$/.test(it.c)) return 'shorts';
+    if (/retro/i.test(it.v || '')) return 'retro';
+    var m = /^[A-Z]{3}(?:TI|SU|TE|ML)(\d\d)$/.exec(it.c);
+    if (m) { var a = +m[1]; if (a >= 80 || a <= 15) return 'retro'; }
+    return 'jugador';
+  }
+  function lineaPorId(id) { return LINEAS.filter(function (l) { return l.id === id; })[0]; }
   var D = null, yaPintado = false;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -780,7 +833,9 @@ html.con-ficha { overflow: hidden; }
     if (navigator.share) navigator.share({ title: 'Casaka Club', text: txt, url: url }).catch(function () {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url), '_blank', 'noopener');
   });
-  function pasa(it, tipo, talle) {
+  function pasa(it, tipo, talle, linea) {
+    linea = linea === undefined ? estado.linea : linea;
+    if (linea && lineaDe(it) !== linea) return false;
     if (tipo !== 'Todo' && it.tipo !== tipo) return false;
     if (talle !== 'Todos' && it.t.indexOf(talle) < 0) return false;
     if (estado.q) { var h = sinTildes(it.eq + ' ' + it.v + ' ' + it.c); if (h.indexOf(estado.q) < 0) return false; }
@@ -820,6 +875,34 @@ html.con-ficha { overflow: hidden; }
     '</article>';
   }
 
+  // Los tres accesos con foto. Una línea sin camisetas en stock no aparece; si los filtros la dejan vacía, se apaga.
+  function pintarLineas(items) {
+    var hay = LINEAS.filter(function (l) { return items.some(function (it) { return lineaDe(it) === l.id; }); });
+    $('lineas').hidden = !hay.length;
+    if (!hay.length) return;
+    $('lineas-in').innerHTML = hay.map(function (l, i) {
+      var de = items.filter(function (it) { return lineaDe(it) === l.id; });
+      var foto = de.filter(function (it) { return it.c === l.foto && tieneLocal(it.c, 'f'); })[0] ||
+        de.filter(function (it) { return tieneLocal(it.c, 'f'); })[0] || de.filter(tieneFrente)[0];
+      var n = items.filter(function (it) { return pasa(it, estado.tipo, estado.talle, l.id); }).length;
+      var on = estado.linea === l.id;
+      var dato = 'Desde ' + precioMin(de);
+      return '<button type="button" class="acceso' + (i === 0 && hay.length === 3 ? ' grande' : '') + '" data-linea="' + l.id + '" aria-pressed="' + on + '"' + (n === 0 && !on ? ' disabled' : '') + '>' +
+        (foto ? '<img src="' + src(foto, 'f') + '" alt="" width="480" height="600" loading="lazy" decoding="async">' : '') +
+        '<span class="txt"><span class="dato">' + esc(dato) + '</span><span class="golpe">' + esc(l.nombre) + '</span><span class="voz">' + esc(l.voz) + '</span></span>' +
+        '<span class="flechas" aria-hidden="true">›››</span></button>';
+    }).join('');
+  }
+  function precioMin(lista) {
+    var p = lista.map(function (it) { return { s: it.p, n: +String(it.p).replace(/\D/g, '') }; }).filter(function (x) { return x.n; });
+    p.sort(function (a, b) { return a.n - b.n; });
+    return p.length ? p[0].s : '';
+  }
+  function irALista() {
+    var f = document.querySelector('.filtros'), top = $('lista').getBoundingClientRect().top + scrollY - (f ? f.offsetHeight : 0) - 8;
+    window.scrollTo({ top: top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
   function render() {
     var items = D.items;
     var talles = ['Todos'].concat(TALLES.filter(function (t) { return items.some(function (it) { return it.t.indexOf(t) >= 0; }); }));
@@ -830,18 +913,29 @@ html.con-ficha { overflow: hidden; }
     $('f-tipo').innerHTML = chips(tipos, estado.tipo, 'tipo', function (x) {
       return items.filter(function (it) { return pasa(it, x, estado.talle); }).length;
     });
-    var total = 0;
-    var html = TIPOS.filter(function (x) { return estado.tipo === 'Todo' || estado.tipo === x[0]; }).map(function (x) {
-      var lista = items.filter(function (it) { return it.tipo === x[0] && pasa(it, estado.tipo, estado.talle); });
-      if (!lista.length) return '';
-      total += lista.length;
-      return '<section><div class="grupo-cab sube"><h3 class="golpe">' + esc(x[1]) + '</h3></div>' +
-        '<div class="grilla">' + lista.map(card).join('') + '</div></section>';
-    }).join('');
+    pintarLineas(items);
+    var total = 0, html;
+    var ln = lineaPorId(estado.linea);
+    if (ln) {
+      // Con una línea elegida: una sola sección con todas las que pasan los filtros
+      var sel = items.filter(function (it) { return pasa(it, estado.tipo, estado.talle); });
+      total = sel.length;
+      html = '<section id="seccion-linea"><div class="grupo-cab"><h3 class="golpe">' + esc(ln.nombre) + '</h3>' +
+        '<button type="button" class="quitar-linea" data-quitar-linea>Ver todas ✕</button></div>' +
+        '<div class="grilla">' + sel.map(card).join('') + '</div></section>';
+    } else {
+      html = TIPOS.filter(function (x) { return estado.tipo === 'Todo' || estado.tipo === x[0]; }).map(function (x) {
+        var lista = items.filter(function (it) { return it.tipo === x[0] && pasa(it, estado.tipo, estado.talle); });
+        if (!lista.length) return '';
+        total += lista.length;
+        return '<section><div class="grupo-cab sube"><h3 class="golpe">' + esc(x[1]) + '</h3></div>' +
+          '<div class="grilla">' + lista.map(card).join('') + '</div></section>';
+      }).join('');
+    }
     $('lista').innerHTML = total ? html :
       '<div class="vacio"><p class="voz">justo esa no la tenemos ahora.</p><p class="txt">Escribinos y te avisamos cuando entre.</p>' +
       '<a class="cta linea" href="' + wa('¡Hola! Estoy buscando una camiseta' + (estado.q ? ' de ' + $('q').value : '') + (estado.talle !== 'Todos' ? ' en talle ' + estado.talle : '') + '. ¿Les entra?') + '" target="_blank" rel="noopener">Escribinos<span class="flechas">›››</span></a></div>';
-    $('resumen').textContent = (estado.talle !== 'Todos' ? 'Talle ' + estado.talle + ' · ' : '') + 'Stock al ' + (D.fecha || 'día') + ' · se actualiza solo';
+    $('resumen').textContent = (ln ? ln.nombre + ' · ' : '') + (estado.talle !== 'Todos' ? 'Talle ' + estado.talle + ' · ' : '') + 'Stock al ' + (D.fecha || 'día') + ' · se actualiza solo';
     observar();
     if (window.__marcos) window.__marcos();
   }
@@ -980,6 +1074,13 @@ html.con-ficha { overflow: hidden; }
   function irAlHash() {
     var c = decodeURIComponent(location.hash.slice(1));
     if (!c || c === 'catalogo') return;
+    // casakaclub.github.io/#retro, #jugador o #shorts abre el catálogo en esa línea (sirve para stories y DMs)
+    var ln = lineaPorId(c.toLowerCase());
+    if (ln && D.items.some(function (it) { return lineaDe(it) === ln.id; })) {
+      estado.linea = ln.id; render();
+      setTimeout(irALista, 120);
+      return;
+    }
     var el = document.getElementById(c);
     if (!el || !el.classList.contains('card')) return;
     setTimeout(function () {
@@ -1013,6 +1114,9 @@ html.con-ficha { overflow: hidden; }
     if (fi) { abrirFicha(fi.getAttribute('data-ficha')); return; }
     var ve = ev.target.closest('#vestuario');
     if (ve) { var deslizo = ev.defaultPrevented; ev.preventDefault(); if (!deslizo) { var hc = ve.getAttribute('href').slice(1); if (hc) abrirFicha(hc); } return; }
+    var li = ev.target.closest('[data-linea]');
+    if (li) { var id = li.getAttribute('data-linea'); estado.linea = estado.linea === id ? '' : id; render(); if (estado.linea) irALista(); return; }
+    if (ev.target.closest('[data-quitar-linea]')) { estado.linea = ''; render(); $('lineas').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var f = ev.target.closest('[data-f]');
     if (f) { estado[f.getAttribute('data-f')] = f.getAttribute('data-v'); render(); return; }
     var t = ev.target.closest('[data-talle]');
